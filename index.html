@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مذكرة الإحصاء التطبيقي التفاعلية — الارتباط والانحدار البسيط والمتعدد</title>
+<style>
+  :root {
+    --navy: #1B365D;
+    --navy-dark: #102442;
+    --teal: #0D7377;
+    --teal-light: #E6F4F4;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #475569;
+    --border: #CBD5E1;
+    --note-bg: #FEF9E7;
+    --note-border: #D97706;
+    --success: #15803D;
+    --success-bg: #DCFCE7;
+    --danger: #B91C1C;
+    --danger-bg: #FEE2E2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%);
+    color: #fff;
+    padding: 24px 16px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+  header p { margin: 0; opacity: 0.92; font-size: 1rem; }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    background: #fff;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav.tabs button {
+    border: 1.5px solid var(--border);
+    background: #F8FAFC;
+    color: var(--navy);
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  nav.tabs button:hover { background: var(--teal-light); border-color: var(--teal); }
+  nav.tabs button.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  main.container {
+    max-width: 1060px;
+    margin: 22px auto;
+    padding: 0 16px 48px;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  h2.lec-title {
+    background: var(--navy);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 1.25rem;
+    margin: 0 0 16px;
+  }
+  h3.sec-title {
+    color: var(--navy);
+    border-bottom: 2px solid var(--teal);
+    padding-bottom: 6px;
+    margin: 0 0 12px;
+    font-size: 1.12rem;
+  }
+
+  .eq-box {
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    border-right: 5px solid var(--teal);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+  }
+  .eq-label {
+    font-weight: 700;
+    color: var(--teal);
+    font-size: 0.92rem;
+    margin-bottom: 6px;
+  }
+  .math {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.12rem;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    width: 100%;
+  }
+  .math-inline {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+  }
+  .frac > .num {
+    border-bottom: 1.6px solid #1E293B;
+    padding: 0 6px 2px;
+    text-align: center;
+  }
+  .frac > .den {
+    padding: 2px 6px 0;
+    text-align: center;
+  }
+  .sqrt {
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    margin: 0 2px;
+  }
+  .sqrt-sign {
+    font-size: 1.25em;
+    line-height: 1;
+    padding-left: 1px;
+    display: flex;
+    align-items: center;
+  }
+  .sqrt-body {
+    border-top: 1.6px solid #1E293B;
+    padding: 2px 5px 0 3px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .overbar { text-decoration: overline; }
+
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  th {
+    background: var(--navy);
+    color: #fff;
+    padding: 9px 8px;
+    border: 1px solid var(--navy);
+  }
+  td {
+    padding: 8px;
+    border: 1px solid var(--border);
+  }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  tr.total-row td { background: #E2E8F0; font-weight: 700; color: var(--navy); }
+  tr.highlight-row td { background: #CCFBF1 !important; font-weight: 700; color: var(--teal); outline: 2px solid var(--teal); }
+
+  .note-box {
+    background: var(--note-bg);
+    border: 1px solid var(--note-border);
+    border-right: 6px solid var(--note-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  .note-box strong.note-title { color: #92400E; }
+
+  .btn {
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 4px 2px;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-navy { background: var(--navy); }
+  .btn-outline {
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+  }
+  .solution-box {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .solution-box.open { display: block; }
+
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  input[type="number"], input[type="text"], select {
+    padding: 7px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    direction: ltr;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--teal); }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    background: var(--teal-light);
+    color: var(--teal);
+  }
+
+  .q-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+    background: #fff;
+  }
+  .q-title { font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: right;
+    background: #F8FAFC;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin-bottom: 7px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { background: var(--teal-light); border-color: var(--teal); }
+  .opt-btn.correct { background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 700; }
+  .opt-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+  .q-explain {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  footer {
+    text-align: center;
+    padding: 18px 12px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    border-top: 1px solid var(--border);
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>مذكرة الإحصاء التطبيقي التفاعلية الشاملة</h1>
+  <p>تحليل الارتباط • الانحدار الخطي البسيط • اختبار المعنوية ومعامل التحديد • الانحدار الخطي المتعدد • مختبر المحاكاة وبنك الأسئلة</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="active" onclick="openTab('lec1', this)">1. تحليل الارتباط</button>
+  <button onclick="openTab('lec2', this)">2. تقدير الانحدار البسيط</button>
+  <button onclick="openTab('lec3', this)">3. المعنوية ومعامل التحديد</button>
+  <button onclick="openTab('lec4', this)">4. الانحدار المتعدد والامتحان</button>
+  <button onclick="openTab('lab', this)">5. مختبر المحاكاة التفاعلي</button>
+  <button onclick="openTab('quiz', this)">6. اختبر نفسك (MCQ)</button>
+</nav>
+
+<main class="container">
+
+  <!-- ==================== TAB 1: LECTURE 1 ==================== -->
+  <section id="lec1" class="tab-panel active">
+    <h2 class="lec-title">المحاضرة الأولى: تحليل الارتباط (Correlation Analysis)</h2>
+
+    <div class="card">
+      <h3 class="sec-title">1. مفهوم الارتباط ومعامل ارتباط بيرسون الخطي (<span class="math-inline">r</span>)</h3>
+      <p><strong>• مفهوم الارتباط:</strong> هو دراسة وقياس نوع (اتجاه) ودرجة (قوة) العلاقة الإحصائية بين متغيرين <span class="math-inline">X</span> و <span class="math-inline">Y</span>.</p>
+      <p><strong>• معامل ارتباط بيرسون (<span class="math-inline">r</span>):</strong> يُستخدم لقياس العلاقة الخطية بين <strong>متغيرين كميين</strong>، ويُحسب بإحدى طريقتين متكافئتين:</p>
+
+      <div class="eq-box">
+        <div class="eq-label">أولاً: طريقة المجاميع</div>
+        <div class="math">
+          <span>r =</span>
+          <span class="frac">
+            <span class="num">∑XY − <span class="frac"><span class="num">∑X · ∑Y</span><span class="den">n</span></span></span>
+            <span class="den">
+              <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">∑X² − <span class="frac"><span class="num">(∑X)²</span><span class="den">n</span></span></span></span>
+              ·
+              <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">∑Y² − <span class="frac"><span class="num">(∑Y)²</span><span class="den">n</span></span></span></span>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <div class="eq-box">
+        <div class="eq-label">ثانياً: طريقة الانحرافات (الفروق عن الوسط الحسابي)</div>
+        <div class="math">
+          <span>r =</span>
+          <span class="frac">
+            <span class="num">∑(X − <span class="overbar">X</span>)(Y − <span class="overbar">Y</span>)</span>
+            <span class="den">
+              <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">∑(X − <span class="overbar">X</span>)²</span></span>
+              ·
+              <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">∑(Y − <span class="overbar">Y</span>)²</span></span>
+            </span>
+          </span>
+          <span style="margin:0 12px;">|</span>
+          <span><span class="overbar">X</span> = <span class="frac"><span class="num">∑X</span><span class="den">n</span></span> , <span class="overbar">Y</span> = <span class="frac"><span class="num">∑Y</span><span class="den">n</span></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">2. محاكي تفسير معامل الارتباط (<span class="math-inline">−1 ≤ r ≤ +1</span>)</h3>
+      <p>حرّك المؤشر لملاحظة شكل الانتشار وتحديد <strong>نوع العلاقة</strong> (من الإشارة) و<strong>درجتها</strong> (من القيمة المطلقة) وتظليل الفئة المطابقة في الجدول تلقائياً:</p>
+      <div class="sim-grid">
+        <div>
+          <label><strong>قيمة معامل الارتباط (<span class="math-inline">r</span>): <span id="rValDisplay" class="badge">-0.85</span></strong></label>
+          <input type="range" id="rSlider" min="-1" max="1" step="0.01" value="-0.85" oninput="updateCorrSim()">
+          <p id="rInterpretation" style="font-weight:700; color:var(--navy); margin-top:8px;">التفسير: علاقة عكسية قوية</p>
+          <canvas id="corrCanvas" width="380" height="220" style="width:100%; max-width:380px; border:1px solid var(--border); border-radius:8px; background:#fff;"></canvas>
+        </div>
+        <div class="table-wrap">
+          <table id="corrTable">
+            <thead>
+              <tr><th>قيمة معامل الارتباط (<span class="math-inline">r</span>)</th><th>نوع العلاقة</th><th>درجة العلاقة</th></tr>
+            </thead>
+            <tbody>
+              <tr data-band="pos-perf"><td class="math-inline">r = +1</td><td>طردية</td><td>تامة</td></tr>
+              <tr data-band="pos-strong"><td class="math-inline">0.7 ≤ r &lt; 1</td><td>طردية</td><td>قوية</td></tr>
+              <tr data-band="pos-mod"><td class="math-inline">0.3 ≤ r &lt; 0.7</td><td>طردية</td><td>متوسطة</td></tr>
+              <tr data-band="pos-weak"><td class="math-inline">0 &lt; r &lt; 0.3</td><td>طردية</td><td>ضعيفة</td></tr>
+              <tr data-band="zero"><td class="math-inline">r = 0</td><td>لا توجد علاقة خطية</td><td>منعدمة</td></tr>
+              <tr data-band="neg-weak"><td class="math-inline">−0.3 &lt; r &lt; 0</td><td>عكسية</td><td>ضعيفة</td></tr>
+              <tr data-band="neg-mod"><td class="math-inline">−0.7 &lt; r ≤ −0.3</td><td>عكسية</td><td>متوسطة</td></tr>
+              <tr data-band="neg-strong" class="highlight-row"><td class="math-inline">−1 &lt; r ≤ −0.7</td><td>عكسية</td><td>قوية</td></tr>
+              <tr data-band="neg-perf"><td class="math-inline">r = −1</td><td>عكسية</td><td>تامة</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">3. الأمثلة المحلولة على بيرسون وسبيرمان</h3>
+      <p><strong>مثال (1) — بيرسون من بيانات مجدولة:</strong> سعر السلعة <span class="math-inline">X = {5, 7, 6, 8, 9}</span> والكمية <span class="math-inline">Y = {12, 10, 11, 7, 5}</span> لعينة <span class="math-inline">n = 5</span>.</p>
+      <button class="btn" onclick="toggleSol('sol1')">إظهار / إخفاء خطوات الحل والجدول</button>
+      <div id="sol1" class="solution-box open">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>X</th><th>Y</th><th>X²</th><th>Y²</th><th>XY</th><th>X−X̄</th><th>Y−Ȳ</th><th>(X−X̄)²</th><th>(Y−Ȳ)²</th><th>(X−X̄)(Y−Ȳ)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>5</td><td>12</td><td>25</td><td>144</td><td>60</td><td>-2</td><td>+3</td><td>4</td><td>9</td><td>-6</td></tr>
+              <tr><td>7</td><td>10</td><td>49</td><td>100</td><td>70</td><td>0</td><td>+1</td><td>0</td><td>1</td><td>0</td></tr>
+              <tr><td>6</td><td>11</td><td>36</td><td>121</td><td>66</td><td>-1</td><td>+2</td><td>1</td><td>4</td><td>-2</td></tr>
+              <tr><td>8</td><td>7</td><td>64</td><td>49</td><td>56</td><td>+1</td><td>-2</td><td>1</td><td>4</td><td>-2</td></tr>
+              <tr><td>9</td><td>5</td><td>81</td><td>25</td><td>45</td><td>+2</td><td>-4</td><td>4</td><td>16</td><td>-8</td></tr>
+              <tr class="total-row"><td>35</td><td>45</td><td>255</td><td>439</td><td>297</td><td>0</td><td>0</td><td>10</td><td>34</td><td>-18</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>• <strong>بالمجاميع:</strong> <span class="math-inline">r = [297 − (35×45)/5] / [√(255 − 35²/5) · √(439 − 45²/5)] = −18 / (√10 · √34) = −0.976</span> (علاقة عكسية قوية).</p>
+        <p>• <strong>بالانحرافات:</strong> <span class="math-inline">X̄ = 7 , Ȳ = 9 ⇒ r = −18 / (√10 · √34) = −0.976</span>.</p>
+      </div>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;">
+      <p><strong>مثال (2) و (3) — معطيات جاهزة لبيرسون:</strong></p>
+      <ul>
+        <li>بالمجاميع: <span class="math-inline">n=5, ∑X=10, ∑Y=64, ∑X²=22.5, ∑Y²=928, ∑XY=143 ⇒ r = 15 / (√2.5 · √108.8) = 0.91</span> (طردية قوية).</li>
+        <li>بالانحرافات: <span class="math-inline">n=5, ∑(X−X̄)²=10, ∑(Y−Ȳ)²=6, ∑(X−X̄)(Y−Ȳ)=7 ⇒ r = 7 / (√10 · √6) = 0.903</span> (طردية قوية).</li>
+      </ul>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;">
+      <p><strong>4. معامل ارتباط الرتب لسبيرمان (للبيانات الوصفية):</strong></p>
+      <div class="eq-box">
+        <div class="math">
+          <span>r = 1 − <span class="frac"><span class="num">6 ∑d²</span><span class="den">n(n² − 1)</span></span></span>
+          <span style="margin:0 12px;">|</span>
+          <span>الرتبة الموحدة عند التساوي = <span class="frac"><span class="num">مجموع رتب القيم المتساوية</span><span class="den">عددها</span></span></span>
+        </div>
+      </div>
+      <p>• <strong>مثال (4):</strong> تقديرات <span class="math-inline">n = 7</span> طلاب ← <span class="math-inline">∑d² = 29 ⇒ r = 1 − (6×29)/(7×48) = 0.482</span> (طردية متوسطة).</p>
+      <p>• <strong>مثال (5):</strong> إذا كان <span class="math-inline">n = 5 , ∑d² = 8 ⇒ r = 1 − (6×8)/(5×24) = 0.60</span> (طردية متوسطة).</p>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: LECTURE 2 ==================== -->
+  <section id="lec2" class="tab-panel">
+    <h2 class="lec-title">المحاضرة الثانية: تقدير نموذج الانحدار الخطي البسيط</h2>
+
+    <div class="card">
+      <h3 class="sec-title">1. صيغة النموذج الحقيقي والنموذج المقدر وقوانين المربعات الصغرى</h3>
+      <p>• <strong>النموذج الحقيقي (للمجتمع):</strong> <span class="math-inline">Y = β₀ + β₁X + e</span> &nbsp;|&nbsp; <strong>النموذج المقدر:</strong> <span class="math-inline">Ŷ = β̂₀ + β̂₁X</span> &nbsp;|&nbsp; <strong>البواقي:</strong> <span class="math-inline">e = Y − Ŷ</span>.</p>
+
+      <div class="eq-box">
+        <div class="eq-label">تقدير ميل الانحدار (β̂₁) وثابت الانحدار (β̂₀) وتباين خطأ التقدير (Sₑ²)</div>
+        <div class="math">
+          <span>β̂₁ =</span>
+          <span class="frac">
+            <span class="num">∑XY − <span class="frac"><span class="num">∑X · ∑Y</span><span class="den">n</span></span></span>
+            <span class="den">∑X² − <span class="frac"><span class="num">(∑X)²</span><span class="den">n</span></span></span>
+          </span>
+          <span>=</span>
+          <span class="frac">
+            <span class="num">∑(X − <span class="overbar">X</span>)(Y − <span class="overbar">Y</span>)</span>
+            <span class="den">∑(X − <span class="overbar">X</span>)²</span>
+          </span>
+          <span style="margin:0 10px;">|</span>
+          <span>β̂₀ = <span class="overbar">Y</span> − β̂₁<span class="overbar">X</span></span>
+        </div>
+        <div class="math" style="margin-top:10px;">
+          <span>Sₑ² = <span class="frac"><span class="num">SSE</span><span class="den">n − 2</span></span> = <span class="frac"><span class="num">∑e²</span><span class="den">n − 2</span></span> = <span class="frac"><span class="num">∑Y² − β̂₀∑Y − β̂₁∑XY</span><span class="den">n − 2</span></span></span>
+          <span style="margin:0 10px;">,</span>
+          <span>Sₑ = +<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">Sₑ²</span></span></span>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <strong class="note-title">ملحوظة هامة:</strong> جميع مقاييس التشتت وقيم جدول تحليل التباين لا يمكن أن تكون سالبة إطلاقاً، على عكس مقاييس النزعة المركزية (كالمتوسط) التي قد تأخذ قيماً سالبة.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">2. المثال التطبيقي الشامل ومحاكاة التنبؤ والبواقي</h3>
+      <p>لبيانات العينة <span class="math-inline">n = 5</span>: <span class="math-inline">X = {1, 1.5, 2, 2.5, 3}</span> و <span class="math-inline">Y = {6, 12, 10, 18, 18}</span>:</p>
+      <ul>
+        <li><strong>معادلة الانحدار المقدرة:</strong> <span class="math-inline">β̂₁ = 15 / 2.5 = 6</span> ، <span class="math-inline">β̂₀ = (64/5) − 6(10/5) = 0.8 ⇒ Ŷ = 0.8 + 6X</span>.</li>
+        <li><strong>التفسير:</strong> كل زيادة في <span class="math-inline">X</span> بمقدار وحدة واحدة يتبعها زيادة في <span class="math-inline">Ŷ</span> بمقدار 6 وحدات؛ وعندما <span class="math-inline">X = 0</span> فإن <span class="math-inline">Ŷ = 0.8</span>.</li>
+        <li><strong>تباين خطأ التقدير:</strong> <span class="math-inline">Sₑ² = 18.8 / (5 − 2) = 6.27</span>.</li>
+      </ul>
+
+      <div class="sim-grid" style="background:#F8FAFC; padding:14px; border-radius:10px; border:1px solid var(--border);">
+        <div>
+          <label><strong>جرّب التنبؤ بقيمة <span class="math-inline">Ŷ</span> عند أي قيمة للمتغير <span class="math-inline">X</span>:</strong></label>
+          <div style="margin:8px 0;">
+            <span class="math-inline">X = </span>
+            <input type="number" id="predX" value="10" step="0.5" oninput="updatePredSim()">
+            <span class="badge" id="predYOut" style="margin-right:8px;">Ŷ = 60.8</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--muted);">الرسم المجاور يوضح النقاط الفعلية (الأزرق)، خط الانحدار المقدر <span class="math-inline">Ŷ = 0.8 + 6X</span> (الأخضر)، والبواقي <span class="math-inline">e = Y − Ŷ</span> (الأحمر المتقطع).</p>
+        </div>
+        <div>
+          <canvas id="regCanvas" width="380" height="220" style="width:100%; max-width:380px; border:1px solid var(--border); border-radius:8px; background:#fff;"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: LECTURE 3 ==================== -->
+  <section id="lec3" class="tab-panel">
+    <h2 class="lec-title">المحاضرة الثالثة: اختبار معنوية الانحدار البسيط ومعامل التحديد وفترات الثقة</h2>
+
+    <div class="card">
+      <h3 class="sec-title">1. جدول تحليل التباين (ANOVA) واختبار F لمعنوية النموذج</h3>
+      <p>• <strong>الفروض:</strong> <span class="math-inline">H₀: β₁ = 0</span> (النموذج غير صالح للتنبؤ) مقابل <span class="math-inline">H₁: β₁ ≠ 0</span> (النموذج صالح للتنبؤ).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>مصدر التباين</th><th>مجموع المربعات (S.S)</th><th>درجات الحرية (d.f)</th><th>متوسط المربعات (S²)</th><th>قيمة F المحسوبة (Fc)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>الانحدار</td><td class="math-inline">SSR = β̂₁ × (بسط β̂₁)</td><td class="math-inline">1</td><td class="math-inline">S_R² = SSR / 1</td><td class="math-inline">Fc = S_R² / Sₑ²</td></tr>
+            <tr><td>الخطأ العشوائي</td><td class="math-inline">SSE = SST − SSR</td><td class="math-inline">n − 2</td><td class="math-inline">Sₑ² = SSE / (n − 2)</td><td>—</td></tr>
+            <tr class="total-row"><td>الكلي</td><td class="math-inline">SST = ∑Y² − (∑Y)²/n</td><td class="math-inline">n − 1</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>• <strong>تطبيق المثال الشامل (<span class="math-inline">F[1,3,0.05] = 10.13</span>):</strong> <span class="math-inline">SST = 108.8 , SSR = 90 , SSE = 18.8 ⇒ Fc = 90 / 6.27 = 14.35 &gt; 10.13</span> ← نرفض <span class="math-inline">H₀</span> ونقبل <span class="math-inline">H₁</span> (النموذج صالح للتنبؤ).</p>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">2. معامل التحديد (<span class="math-inline">r²</span>) وعلاقته بمعامل الارتباط (<span class="math-inline">r</span>)</h3>
+      <div class="eq-box">
+        <div class="math">
+          <span>r² = <span class="frac"><span class="num">SSR</span><span class="den">SST</span></span> (0 ≤ r² ≤ 1)</span>
+          <span style="margin:0 12px;">|</span>
+          <span>r = ±<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">r²</span></span> (يأخذ نفس إشارة β̂₁)</span>
+        </div>
+      </div>
+      <p>• في المثال الشامل: <span class="math-inline">r² = 90 / 108.8 = 82.7%</span> (للخطأ العشوائي <span class="math-inline">17.3%</span>)، وبما أن <span class="math-inline">β̂₁ = +6</span> فإن <span class="math-inline">r = +√0.827 ≈ 0.91</span>.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">3. اختبار <span class="math-inline">t</span> وفترة الثقة لمعامل الانحدار وأداة القرار الفوري</h3>
+      <div class="eq-box">
+        <div class="math">
+          <span>t_c = <span class="frac"><span class="num">β̂₁</span><span class="den">Sₑ(β̂₁)</span></span></span>
+          <span style="margin:0 8px;">,</span>
+          <span>Sₑ(β̂₁) = <span class="frac"><span class="num">Sₑ</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">∑X² − <span class="frac"><span class="num">(∑X)²</span><span class="den">n</span></span></span></span></span></span></span>
+          <span style="margin:0 10px;">|</span>
+          <span>فترة الثقة: β₁ = β̂₁ ± t_(n−2, α/2) · Sₑ(β̂₁)</span>
+        </div>
+      </div>
+
+      <div style="background:#F8FAFC; padding:14px; border-radius:10px; border:1px solid var(--border); margin-top:10px;">
+        <strong>أداة تفاعلية: اتخاذ القرار بشأن الفرض العدمي (<span class="math-inline">H₀: β₁ = 0</span>) من فترة الثقة مباشرة:</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:8px;">
+          <label>الحد الأدنى: <input type="number" id="ciLow" value="1.12" step="0.5" oninput="updateCISim()"></label>
+          <label>الحد الأعلى: <input type="number" id="ciHigh" value="10.88" step="0.5" oninput="updateCISim()"></label>
+          <span id="ciDecision" class="badge">نرفض H₀ (الصفر لا ينحصر بين الحدين — المعلمة معنوية)</span>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-top:12px;">
+        <strong class="note-title">ملخص ملاحظات وتمارين الامتحان:</strong>
+        <ul style="margin:6px 0 0;">
+          <li>اختبار <strong>F</strong> يختبر معنوية <strong>النموذج ككل</strong>، بينما اختبار <strong>t</strong> يختبر معنوية <strong>معامل الانحدار (β₁)</strong>.</li>
+          <li>تمرين حساب <span class="math-inline">n</span>: إذا كان <span class="math-inline">∑X = 25 , ∑Y = 175 , Ŷ = 1 + 6X ⇒ 1 = (175/n) − 6(25/n) = 25/n ⇒ n = 25</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: LECTURE 4 ==================== -->
+  <section id="lec4" class="tab-panel">
+    <h2 class="lec-title">المحاضرة الرابعة: تحليل الانحدار الخطي المتعدد ونظام الامتحان</h2>
+
+    <div class="card">
+      <h3 class="sec-title">1. النموذج المتعدد وتفسير المعلمات وجدول ANOVA</h3>
+      <p>• يحتوي الانحدار المتعدد على <strong>متغيرين مستقلين أو أكثر</strong> (<span class="math-inline">K</span>)، وعدد معلمات النموذج <span class="math-inline">P = K + 1</span>.</p>
+      <p>• <strong>مثال تفسير المعلمات (<span class="math-inline">Ŷ = 5 + 2X₁ − 3X₂</span>):</strong> <span class="math-inline">β̂₁ = 2</span> تعني زيادة <span class="math-inline">Ŷ</span> بوحدتين لكل زيادة وحدة في <span class="math-inline">X₁</span> <strong>مع ثبات <span class="math-inline">X₂</span></strong>؛ و <span class="math-inline">β̂₂ = −3</span> تعني انخفاض <span class="math-inline">Ŷ</span> بـ 3 وحدات لكل زيادة وحدة في <span class="math-inline">X₂</span> <strong>مع ثبات <span class="math-inline">X₁</span></strong>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>مصدر التباين</th><th>مجموع المربعات (S.S)</th><th>درجات الحرية (d.f)</th><th>متوسط المربعات (S²)</th><th>قيمة F المحسوبة (Fc)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>الانحدار</td><td class="math-inline">SSR</td><td class="math-inline">K</td><td class="math-inline">S_R² = SSR / K</td><td class="math-inline">Fc = S_R² / Sₑ²</td></tr>
+            <tr><td>الخطأ العشوائي</td><td class="math-inline">SSE</td><td class="math-inline">n − K − 1</td><td class="math-inline">Sₑ² = SSE / (n − K − 1)</td><td>—</td></tr>
+            <tr class="total-row"><td>الكلي</td><td class="math-inline">SST</td><td class="math-inline">n − 1</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">2. معامل التحديد المعدل (<span class="math-inline">Rₐ²</span>) وتطبيقات المحاضرة</h3>
+      <div class="eq-box">
+        <div class="math">
+          <span>Rₐ² = 1 − <span class="frac"><span class="num">n − 1</span><span class="den">n − P</span></span> (1 − R²)</span>
+          <span style="margin:0 12px;">|</span>
+          <span>دائماً: Rₐ² &lt; R²</span>
+        </div>
+      </div>
+      <ul>
+        <li><strong>قاعدة المقارنة:</strong> في الانحدار المتعدد، لا يُعد <span class="math-inline">R²</span> المقياس الأمثل لأنه يزيد تلقائياً بإضافة متغيرات غير مفيدة؛ ويُعد <strong>معامل التحديد المعدل (<span class="math-inline">Rₐ²</span>)</strong> هو المقياس الأمثل.</li>
+        <li><strong>المثال الشامل:</strong> <span class="math-inline">β̂₀=4, β̂₁=2, β̂₂=−3, SSR=150, SST=200, n=8 ⇒ Ŷ = 4 + 2X₁ − 3X₂</span>، <span class="math-inline">Sₑ² = 50/(8−3) = 10</span>، <span class="math-inline">R² = 75%</span>، <span class="math-inline">Rₐ² = 1 − (7/5)(0.25) = 0.65</span>.</li>
+        <li><strong>إيجاد عدد المتغيرات المستقلة (<span class="math-inline">K</span>):</strong> <span class="math-inline">n = 25 , Sₑ² = 1.8 , SSE = 36 ⇒ 1.8 = 36/(25−P) ⇒ P = 5 ⇒ K = 4</span>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">3. نظام وتوزيع أسئلة الامتحان النهائي (34 سؤالاً)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>عضو هيئة التدريس</th><th>عدد الأسئلة</th><th>ملاحظات</th></tr></thead>
+          <tbody>
+            <tr><td>د. نبيل</td><td>10 أسئلة</td><td>نفس مسائل المحاضرة (قد تأتي باختلاف في الأرقام)</td></tr>
+            <tr><td>د. محمد مصطفى</td><td>10 أسئلة</td><td>—</td></tr>
+            <tr><td>د. سلطان</td><td>10 أسئلة</td><td>—</td></tr>
+            <tr><td>د. دعاء</td><td>4 أسئلة</td><td>—</td></tr>
+            <tr class="total-row"><td>الإجمالي</td><td>34 سؤالاً</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: INTERACTIVE LAB ==================== -->
+  <section id="lab" class="tab-panel">
+    <h2 class="lec-title">مختبر المحاكاة التفاعلي (حاسبات وتدريبات عملية)</h2>
+
+    <div class="card">
+      <h3 class="sec-title">1. حاسبة الانحدار الخطي البسيط والارتباط وجدول ANOVA الشاملة</h3>
+      <p>أدخل قيم <span class="math-inline">X</span> و <span class="math-inline">Y</span> مفصولة بفواصل، أو حمّل أمثلة المحاضرة مباشرة:</p>
+      <div style="margin-bottom:8px;">
+        <button class="btn btn-outline" onclick="loadPreset([1,1.5,2,2.5,3],[6,12,10,18,18])">تحميل مثال الانحدار (n=5)</button>
+        <button class="btn btn-outline" onclick="loadPreset([5,7,6,8,9],[12,10,11,7,5])">تحميل مثال الارتباط (n=5)</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <label>قيم X: <input type="text" id="labX" value="1, 1.5, 2, 2.5, 3" style="width:210px;"></label>
+        <label>قيم Y: <input type="text" id="labY" value="6, 12, 10, 18, 18" style="width:210px;"></label>
+        <button class="btn" onclick="runFullCalculator()">احسب النتائج وجدول ANOVA</button>
+      </div>
+      <div id="labOutput" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">2. حاسبة معامل التحديد المعدل (<span class="math-inline">Rₐ²</span>) للانحدار المتعدد</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+        <label>حجم العينة (<span class="math-inline">n</span>): <input type="number" id="adjN" value="8" min="4" style="width:80px;"></label>
+        <label>المتغيرات المستقلة (<span class="math-inline">K</span>): <input type="number" id="adjK" value="2" min="1" style="width:80px;"></label>
+        <label>معامل التحديد (<span class="math-inline">R²</span>): <input type="number" id="adjR2" value="0.75" step="0.01" min="0" max="1" style="width:90px;"></label>
+        <button class="btn" onclick="calcAdjR2()">احسب Rₐ²</button>
+        <span id="adjR2Result" class="badge">P = 3  |  Rₐ² = 0.6500</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">3. مولّد تدريبات مجاهيل جدول تحليل التباين (ANOVA)</h3>
+      <p>تدرّب على إكمال الخانات المجهولة في جدول ANOVA للانحدار المتعدد ثم تحقق من إجابتك:</p>
+      <button class="btn btn-navy" onclick="generateAnovaDrill()">توليد جدول جديد بمجاهيل</button>
+      <div id="anovaDrillArea" style="margin-top:12px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: MCQ QUIZ ==================== -->
+  <section id="quiz" class="tab-panel">
+    <h2 class="lec-title">اختبر نفسك: بنك أسئلة الاختيار من متعدد بالتصحيح الفوري</h2>
+    <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div>
+        <label><strong>تصفية الأسئلة حسب الموضوع: </strong></label>
+        <select id="quizFilter" onchange="renderQuiz()">
+          <option value="all">جميع الأسئلة (24 سؤالاً شاملاً)</option>
+          <option value="lec1">المحاضرة الأولى: الارتباط</option>
+          <option value="lec2">المحاضرة الثانية: تقدير الانحدار البسيط</option>
+          <option value="lec3">المحاضرة الثالثة: المعنوية ومعامل التحديد</option>
+          <option value="lec4">المحاضرة الرابعة: الانحدار المتعدد</option>
+          <option value="anova">مسائل جداول ANOVA ذات المجاهيل</option>
+        </select>
+      </div>
+      <div>
+        <span class="badge" id="scoreBadge">النتيجة: 0 / 0</span>
+        <button class="btn btn-outline" onclick="resetQuiz()">إعادة المحاولة</button>
+      </div>
+    </div>
+    <div id="quizContainer"></div>
+  </section>
+
+</main>
+
+<footer>
+  مذكرة الإحصاء التطبيقي التفاعلية — جميع القوانين والتدريبات والاختبارات مرتبة وفق المحاضرات الأربع
+</footer>
+
+<script>
+function openTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleSol(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+function updateCorrSim() {
+  const r = parseFloat(document.getElementById('rSlider').value);
+  document.getElementById('rValDisplay').textContent = (r > 0 ? '+' : '') + r.toFixed(2);
+  let band = 'zero', desc = 'لا توجد علاقة خطية (علاقة منعدمة)';
+  if (r === 1) { band = 'pos-perf'; desc = 'علاقة طردية تامة'; }
+  else if (r >= 0.7) { band = 'pos-strong'; desc = 'علاقة طردية قوية'; }
+  else if (r >= 0.3) { band = 'pos-mod'; desc = 'علاقة طردية متوسطة'; }
+  else if (r > 0) { band = 'pos-weak'; desc = 'علاقة طردية ضعيفة'; }
+  else if (r === -1) { band = 'neg-perf'; desc = 'علاقة عكسية تامة'; }
+  else if (r <= -0.7) { band = 'neg-strong'; desc = 'علاقة عكسية قوية'; }
+  else if (r <= -0.3) { band = 'neg-mod'; desc = 'علاقة عكسية متوسطة'; }
+  else if (r < 0) { band = 'neg-weak'; desc = 'علاقة عكسية ضعيفة'; }
+
+  document.getElementById('rInterpretation').textContent = 'التفسير: ' + desc;
+  document.querySelectorAll('#corrTable tbody tr').forEach(tr => {
+    tr.classList.toggle('highlight-row', tr.dataset.band === band);
+  });
+
+  const c = document.getElementById('corrCanvas');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = '#94A3B8';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(30, 195); ctx.lineTo(360, 195); ctx.moveTo(30, 195); ctx.lineTo(30, 15); ctx.stroke();
+
+  const pts = [
+    [-1.4,-0.8],[-1.1,0.7],[-0.9,-0.2],[-0.7,0.9],[-0.5,-0.6],[-0.3,0.4],[-0.1,-0.9],
+    [0.1,0.8],[0.3,-0.5],[0.5,0.6],[0.7,-0.8],[0.9,0.3],[1.1,-0.7],[1.4,0.9]
+  ];
+  const spread = Math.sqrt(Math.max(0, 1 - r * r));
+  ctx.fillStyle = '#0D7377';
+  pts.forEach(([x, e]) => {
+    const y = r * x + spread * e * 0.85;
+    const px = 195 + x * 95;
+    const py = 105 - y * 55;
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function drawRegPlot() {
+  const c = document.getElementById('regCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = '#94A3B8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(35, 195); ctx.lineTo(360, 195); ctx.moveTo(35, 195); ctx.lineTo(35, 15); ctx.stroke();
+
+  const data = [[1,6],[1.5,12],[2,10],[2.5,18],[3,18]];
+  const toX = x => 35 + (x / 3.4) * 310;
+  const toY = y => 195 - (y / 21) * 170;
+
+  ctx.strokeStyle = '#0D7377'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(toX(0.5), toY(0.8 + 6*0.5)); ctx.lineTo(toX(3.2), toY(0.8 + 6*3.2)); ctx.stroke();
+
+  data.forEach(([x, y]) => {
+    const yh = 0.8 + 6 * x;
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(toX(x), toY(y)); ctx.lineTo(toX(x), toY(yh)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1B365D';
+    ctx.beginPath(); ctx.arc(toX(x), toY(y), 5, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function updatePredSim() {
+  const x = parseFloat(document.getElementById('predX').value) || 0;
+  const yh = 0.8 + 6 * x;
+  document.getElementById('predYOut').textContent = 'Ŷ = ' + yh.toFixed(2);
+}
+
+function updateCISim() {
+  const lo = parseFloat(document.getElementById('ciLow').value);
+  const hi = parseFloat(document.getElementById('ciHigh').value);
+  const badge = document.getElementById('ciDecision');
+  if (isNaN(lo) || isNaN(hi) || lo >= hi) {
+    badge.textContent = 'تأكد أن الحد الأدنى أصغر من الحد الأعلى';
+    return;
+  }
+  if (lo < 0 && hi > 0) {
+    badge.style.background = '#FEF3C7'; badge.style.color = '#92400E';
+    badge.textContent = 'نقبل H₀ (الصفر ينحصر بين السالب والموجب — المعلمة غير معنوية)';
+  } else {
+    badge.style.background = '#DCFCE7'; badge.style.color = '#15803D';
+    badge.textContent = 'نرفض H₀ (اتفق الحدان في الإشارة ولا ينحصر الصفر بينهما — المعلمة معنوية)';
+  }
+}
+
+function loadPreset(xArr, yArr) {
+  document.getElementById('labX').value = xArr.join(', ');
+  document.getElementById('labY').value = yArr.join(', ');
+  runFullCalculator();
+}
+
+function runFullCalculator() {
+  const xs = document.getElementById('labX').value.split(',').map(Number).filter(v => !isNaN(v));
+  const ys = document.getElementById('labY').value.split(',').map(Number).filter(v => !isNaN(v));
+  const out = document.getElementById('labOutput');
+  if (xs.length < 3 || xs.length !== ys.length) {
+    out.innerHTML = '<p style="color:#B91C1C; font-weight:700;">يرجى إدخال 3 قيم على الأقل ومتساوية العدد لكل من X و Y.</p>';
+    return;
+  }
+  const n = xs.length;
+  const sumX = xs.reduce((a,b)=>a+b,0), sumY = ys.reduce((a,b)=>a+b,0);
+  const sumX2 = xs.reduce((a,b)=>a+b*b,0), sumY2 = ys.reduce((a,b)=>a+b*b,0);
+  const sumXY = xs.reduce((a,b,i)=>a+b*ys[i],0);
+  const sxx = sumX2 - (sumX*sumX)/n;
+  const syy = sumY2 - (sumY*sumY)/n;
+  const sxy = sumXY - (sumX*sumY)/n;
+  const b1 = sxy / sxx;
+  const b0 = (sumY/n) - b1*(sumX/n);
+  const r = sxy / Math.sqrt(sxx * syy);
+  const r2 = r * r;
+  const sst = syy, ssr = b1 * sxy, sse = sst - ssr;
+  const msr = ssr, mse = sse / (n - 2), fc = msr / mse;
+
+  out.innerHTML = `
+    <div class="eq-box">
+      <div><strong>معادلة الانحدار المقدرة:</strong> <span class="math-inline">Ŷ = ${b0.toFixed(3)} ${b1>=0?'+':'−'} ${Math.abs(b1).toFixed(3)}X</span></div>
+      <div><strong>معامل الارتباط (r):</strong> <span class="math-inline">${r.toFixed(4)}</span> &nbsp;|&nbsp; <strong>معامل التحديد (r²):</strong> <span class="math-inline">${(r2*100).toFixed(2)}%</span></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>مصدر التباين</th><th>S.S</th><th>d.f</th><th>S²</th><th>Fc</th></tr></thead>
+        <tbody>
+          <tr><td>الانحدار</td><td>${ssr.toFixed(2)}</td><td>1</td><td>${msr.toFixed(2)}</td><td><strong>${fc.toFixed(2)}</strong></td></tr>
+          <tr><td>الخطأ العشوائي</td><td>${sse.toFixed(2)}</td><td>${n-2}</td><td>${mse.toFixed(3)}</td><td>—</td></tr>
+          <tr class="total-row"><td>الكلي</td><td>${sst.toFixed(2)}</td><td>${n-1}</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function calcAdjR2() {
+  const n = parseInt(document.getElementById('adjN').value);
+  const k = parseInt(document.getElementById('adjK').value);
+  const r2 = parseFloat(document.getElementById('adjR2').value);
+  const p = k + 1;
+  if (n <= p) {
+    document.getElementById('adjR2Result').textContent = 'يجب أن يكون n أكبر من P = K + 1';
+    return;
+  }
+  const ra2 = 1 - ((n - 1) / (n - p)) * (1 - r2);
+  document.getElementById('adjR2Result').textContent = `P = ${p}  |  Rₐ² = ${ra2.toFixed(4)}`;
+}
+
+let currentDrill = {};
+function generateAnovaDrill() {
+  const k = [2, 3, 4][Math.floor(Math.random()*3)];
+  const dfErr = [8, 10, 12, 15][Math.floor(Math.random()*4)];
+  const mse = [4, 5, 6][Math.floor(Math.random()*3)];
+  const msr = mse * [8, 10, 12, 15][Math.floor(Math.random()*4)];
+  const ssr = msr * k;
+  const sse = mse * dfErr;
+  const sst = ssr + sse;
+  const dfTot = k + dfErr;
+  const fc = msr / mse;
+  currentDrill = { ssr, sse, sst, dfTot, fc, n: dfTot + 1 };
+
+  document.getElementById('anovaDrillArea').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>مصدر التباين</th><th>S.S</th><th>d.f</th><th>S²</th><th>Fc</th></tr></thead>
+        <tbody>
+          <tr><td>الانحدار</td><td><input type="number" id="d_ssr" placeholder="?" style="width:85px;"></td><td>${k}</td><td>${msr}</td><td><input type="number" id="d_fc" placeholder="?" style="width:85px;"></td></tr>
+          <tr><td>الخطأ العشوائي</td><td><input type="number" id="d_sse" placeholder="?" style="width:85px;"></td><td>${dfErr}</td><td>${mse}</td><td>—</td></tr>
+          <tr class="total-row"><td>الكلي</td><td>${sst}</td><td><input type="number" id="d_dft" placeholder="?" style="width:85px;"></td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="btn" onclick="checkAnovaDrill()">تحقق من الإجابات</button>
+    <span id="drillFeedback" style="font-weight:700; margin-right:10px;"></span>
+  `;
+}
+
+function checkAnovaDrill() {
+  const v1 = parseFloat(document.getElementById('d_ssr').value);
+  const v2 = parseFloat(document.getElementById('d_sse').value);
+  const v3 = parseFloat(document.getElementById('d_dft').value);
+  const v4 = parseFloat(document.getElementById('d_fc').value);
+  const ok = (v1 === currentDrill.ssr && v2 === currentDrill.sse && v3 === currentDrill.dfTot && v4 === currentDrill.fc);
+  const fb = document.getElementById('drillFeedback');
+  if (ok) {
+    fb.style.color = '#15803D';
+    fb.textContent = `إجابة ممتازة وصحيحة 100%! (حجم العينة n = ${currentDrill.n})`;
+  } else {
+    fb.style.color = '#B91C1C';
+    fb.textContent = `الإجابات الصحيحة: SSR=${currentDrill.ssr}, SSE=${currentDrill.sse}, d.f الكلي=${currentDrill.dfTot}, Fc=${currentDrill.fc}`;
+  }
+}
+
+const quizData = [
+  { cat:'lec1', q:'1. يُستخدم معامل ارتباط بيرسون الخطي عندما يكون المتغيران:', opts:['وصفيين','كميين','أحدهما اسمي والآخر رتبي','ثابتين'], ans:1, exp:'معامل ارتباط بيرسون يقيس العلاقة الخطية بين متغيرين كميين.' },
+  { cat:'lec1', q:'2. إذا بلغت قيمة معامل الارتباط r = −0.85، فإن ذلك يدل على علاقة:', opts:['طردية قوية','عكسية متوسطة','عكسية ضعيفة','عكسية قوية'], ans:3, exp:'الإشارة السالبة تعني علاقة عكسية، والقيمة 0.85 تقع في الفترة [0.7, 1) فهي قوية.' },
+  { cat:'lec1', q:'3. عند حساب معامل سبيرمان، إذا تشابهت ثلاث قيم واحتلت المراكز (4, 5, 6)، فإن الرتبة الموحدة تساوي:', opts:['4.5','5','5.5','15'], ans:1, exp:'الرتبة الموحدة = (4 + 5 + 6) / 3 = 5.' },
+  { cat:'lec1', q:'4. في تجربة على متغيرين وصفيين لعينة n = 5، إذا كان ∑d² = 8، فإن معامل ارتباط سبيرمان يساوي:', opts:['0.40','0.60','0.80','−0.60'], ans:1, exp:'r = 1 − (6 × 8) / [5(25 − 1)] = 1 − 48/120 = 0.60.' },
+  { cat:'lec1', q:'5. إذا كان ∑(X−X̄)² = 16 و ∑(Y−Ȳ)² = 25 و ∑(X−X̄)(Y−Ȳ) = 12، فإن معامل ارتباط بيرسون يساوي:', opts:['0.60','0.75','0.48','−0.60'], ans:0, exp:'r = 12 / (√16 × √25) = 12 / 20 = 0.60.' },
+
+  { cat:'lec2', q:'6. يمثل ثابت الانحدار (β̂₀) في معادلة الانحدار الخطي البسيط:', opts:['ميل الخط المستقيم','قيمة Ŷ عندما تساوي X صفراً','مقدار التغير في X','الخطأ العشوائي'], ans:1, exp:'ثابت الانحدار هو الجزء المقطوع من محور Y ويمثل قيمة Ŷ عند X = 0.' },
+  { cat:'lec2', q:'7. في معادلة الانحدار Ŷ = 12 − 2.5X، إذا زادت X بمقدار وحدة واحدة فإن Ŷ:', opts:['تزيد بمقدار 2.5','تنخفض بمقدار 2.5','تزيد بمقدار 12','تنخفض بمقدار 12'], ans:1, exp:'ميل الانحدار β̂₁ = −2.5، أي انخفاض Ŷ بمقدار 2.5 وحدة.' },
+  { cat:'lec2', q:'8. إذا كان n = 5، ∑X = 10، ∑Y = 40، ∑X² = 28، ∑XY = 104، فإن ميل الانحدار (β̂₁) يساوي:', opts:['2','3','4','8'], ans:1, exp:'β̂₁ = [104 − (10×40)/5] / [28 − 100/5] = 24 / 8 = 3.' },
+  { cat:'lec2', q:'9. إذا بلغ مجموع مربعات البواقي ∑e² = 24 لعينة حجمها n = 8، فإن تباين خطأ التقدير (Sₑ²) يساوي:', opts:['3','4','2','18'], ans:1, exp:'Sₑ² = 24 / (8 − 2) = 4.' },
+  { cat:'lec2', q:'10. إذا كانت معادلة الانحدار Ŷ = 1 + 6X، وكان ∑X = 25 و ∑Y = 175، فإن حجم العينة (n) يساوي:', opts:['15','20','25','30'], ans:2, exp:'1 = (175/n) − 6(25/n) = 25/n ⇒ n = 25.' },
+
+  { cat:'lec3', q:'11. الفرق بين اختبار F واختبار t في الانحدار البسيط هو أن:', opts:['F يختبر معنوية النموذج ككل و t يختبر معنوية معامل الانحدار β₁','F يختبر β₁ و t يختبر النموذج ككل','كلاهما يختبر β₀ فقط','F للانحدار المتعدد فقط'], ans:0, exp:'اختبار F للمعنوية الكلية للنموذج، واختبار t لمعنوية المعلمة الفردية.' },
+  { cat:'lec3', q:'12. إذا كان معامل التحديد r² = 0.64 وكانت معادلة الانحدار Ŷ = 15 − 3X، فإن معامل الارتباط (r) يساوي:', opts:['+0.80','−0.80','−0.41','+0.64'], ans:1, exp:'r = ±√0.64 = ±0.80، ونختار الإشارة السالبة مطابقة لإشارة β̂₁ = −3.' },
+  { cat:'lec3', q:'13. إذا كانت فترة الثقة 95% لمعامل الانحدار β₁ هي [−1.4, +4.2]، فإن القرار بشأن H₀: β₁ = 0 هو:', opts:['رفض H₀','قبول H₀ لأن الصفر ينحصر بين الحدين','النموذج صالح للتنبؤ','تعديل العينة'], ans:1, exp:'اختلاف إشارة الحدين (− / +) يعني انحصار الصفر بينهما فنقبل H₀.' },
+  { cat:'lec3', q:'14. في نموذج انحدار بسيط لعينة n = 10، إذا كان SSR = 80 و SSE = 40، فإن قيمة F المحسوبة تساوي:', opts:['2','5','16','20'], ans:2, exp:'S_R² = 80/1 = 80، و Sₑ² = 40/(10−2) = 5 ⇒ Fc = 80 / 5 = 16.' },
+
+  { cat:'lec4', q:'15. المقياس الأمثل للحكم على كفاءة نماذج الانحدار المتعدد والمقارنة بينها هو:', opts:['معامل الارتباط r','معامل التحديد العادي R²','معامل التحديد المعدل Rₐ²','مجموع المربعات SSR'], ans:2, exp:'معامل التحديد المعدل Rₐ² يعاقب على إضافة متغيرات غير مؤثرة وهو المقياس الأمثل.' },
+  { cat:'lec4', q:'16. في نموذجي انحدار متعدد، إذا كان R² للأول = 0.85 وللثاني = 0.92، فأي النموذجين أكثر كفاءة؟', opts:['الأول','الثاني','لا يمكن الحكم','متساويان'], ans:2, exp:'لا يمكن الحكم في الانحدار المتعدد بالاعتماد على R² فقط دون معرفة Rₐ².' },
+  { cat:'lec4', q:'17. إذا كان معامل التحديد المعدل لنموذج متعدد Rₐ² = 0.75 وللثاني Rₐ² = 0.72، فأيهما أكثر كفاءة؟', opts:['الأول','الثاني','لا يمكن الحكم','البيانات ناقصة'], ans:0, exp:'النموذج الأول أكثر كفاءة لأن قيمة Rₐ² له أكبر (0.75 > 0.72).' },
+  { cat:'lec4', q:'18. في نموذج انحدار متعدد يحتوي على n = 25 مشاهدة وتباين البواقي 1.8 و SSE = 36، فإن عدد المتغيرات المستقلة (K) يساوي:', opts:['3','4','5','20'], ans:1, exp:'1.8 = 36 / (25 − P) ⇒ P = 5 ⇒ K = P − 1 = 4.' },
+  { cat:'lec4', q:'19. في نموذج انحدار متعدد به K = 2 متغيران مستقلان وعينة n = 8، إذا كان SSR = 150 و SST = 200، فإن Rₐ² يساوي:', opts:['0.75','0.65','0.70','0.85'], ans:1, exp:'R² = 0.75, P = 3 ⇒ Rₐ² = 1 − (7/5)(0.25) = 0.65.' },
+
+  { cat:'anova', q:'20. [جدول ANOVA بسيط] إذا كان SSR = 180 و SST = 225 و d.f الخطأ = 9، فإن تباين الخطأ Sₑ² وقيمة Fc على الترتيب هما:', opts:['5 و 36','45 و 4','5 و 18','9 و 20'], ans:0, exp:'SSE = 225 − 180 = 45 ⇒ Sₑ² = 45/9 = 5، و S_R² = 180/1 = 180 ⇒ Fc = 180/5 = 36.' },
+  { cat:'anova', q:'21. [جدول ANOVA بسيط عكسي] إذا كانت Fc = 25 و Sₑ² = 4 و d.f الكلي = 16، فإن مجموع مربعات الانحدار SSR يساوي:', opts:['100','60','160','6.25'], ans:0, exp:'S_R² = Fc × Sₑ² = 25 × 4 = 100، وبما أن d.f الانحدار = 1 فإن SSR = 100.' },
+  { cat:'anova', q:'22. [جدول ANOVA متعدد] إذا كان SSR = 240 و SST = 300 و d.f الانحدار = 3 و d.f الخطأ = 12، فإن حجم العينة (n) وقيمة Fc هما:', opts:['15 و 16','16 و 16','16 و 48','15 و 12'], ans:1, exp:'d.f الكلي = 3 + 12 = 15 ⇒ n = 16؛ S_R² = 240/3 = 80 و Sₑ² = 60/12 = 5 ⇒ Fc = 16.' },
+  { cat:'anova', q:'23. [جدول ANOVA متعدد] إذا كان SSR = 180 و S_R² = 90 و SST = 252 و d.f الكلي = 14، فإن عدد معلمات النموذج (P) وتباين الخطأ (Sₑ²) هما:', opts:['2 و 6','3 و 6','3 و 6.55','2 و 12'], ans:1, exp:'K = 180/90 = 2 ⇒ P = 3؛ SSE = 252 − 180 = 72 و d.f الخطأ = 14 − 2 = 12 ⇒ Sₑ² = 6.' },
+  { cat:'anova', q:'24. [جدول ANOVA متعدد] إذا كان d.f الانحدار = 4 و d.f الخطأ = 15 و SSE = 75 و Fc = 12، فإن مجموع المربعات الكلي (SST) يساوي:', opts:['240','315','165','300'], ans:1, exp:'Sₑ² = 75/15 = 5 ⇒ S_R² = 12×5 = 60 ⇒ SSR = 60×4 = 240 ⇒ SST = 240 + 75 = 315.' }
+];
+
+let score = 0, answered = 0;
+function renderQuiz() {
+  const filter = document.getElementById('quizFilter').value;
+  const list = filter === 'all' ? quizData : quizData.filter(item => item.cat === filter);
+  score = 0; answered = 0;
+  document.getElementById('scoreBadge').textContent = `النتيجة: 0 / ${list.length}`;
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = list.map((item, idx) => `
+    <div class="q-card" id="qcard_${idx}">
+      <div class="q-title">${item.q}</div>
+      ${item.opts.map((opt, oIdx) => `
+        <button class="opt-btn" onclick="answerQuiz(${idx}, ${oIdx}, ${item.ans}, '${item.exp.replace(/'/g, "\\'")}', ${list.length})">
+          ${['أ) ','ب) ','ج) ','د) '][oIdx]}${opt}
+        </button>
+      `).join('')}
+      <div class="q-explain" id="qexp_${idx}"></div>
+    </div>
+  `).join('');
+}
+
+function answerQuiz(qIdx, chosen, correct, exp, total) {
+  const card = document.getElementById('qcard_' + qIdx);
+  const btns = card.querySelectorAll('.opt-btn');
+  if (btns[0].disabled) return;
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  if (chosen === correct) score++;
+  answered++;
+  document.getElementById('scoreBadge').textContent = `النتيجة: ${score} / ${total}`;
+  const expEl = document.getElementById('qexp_' + qIdx);
+  expEl.style.display = 'block';
+  expEl.innerHTML = `<strong>${chosen === correct ? '✔ إجابة صحيحة:' : '✘ إجابة خاطئة:'}</strong> ${exp}`;
+}
+
+function resetQuiz() { renderQuiz(); }
+
+updateCorrSim();
+drawRegPlot();
+updateCISim();
+runFullCalculator();
+generateAnovaDrill();
+renderQuiz();
+</script>
+</body>
+</html>
